@@ -60,13 +60,16 @@ window.addEventListener('keydown', e => {
 });
 window.addEventListener('keyup', e => keys[e.code] = false);
 
-const mouse = { x: 0, y: 0, down: false, worldX: 0, worldY: 0 };
+// x/y 為畫布座標；世界座標隨相機即時換算，瞄準方向 = 玩家到滑鼠的連線
+const mouse = {
+  x: 0, y: 0, down: false,
+  get worldX(){ return this.x + CAMERA.x; },
+  get worldY(){ return this.y + CAMERA.y; }
+};
 canvas.addEventListener('mousemove', e => {
   const rect = canvas.getBoundingClientRect();
-  mouse.x = e.clientX - rect.left;
-  mouse.y = e.clientY - rect.top;
-  mouse.worldX = mouse.x + CAMERA.x;
-  mouse.worldY = mouse.y + CAMERA.y;
+  mouse.x = (e.clientX - rect.left) * (canvas.width / rect.width);
+  mouse.y = (e.clientY - rect.top) * (canvas.height / rect.height);
 });
 canvas.addEventListener('mousedown', () => { mouse.down = true; });
 canvas.addEventListener('mouseup', () => { mouse.down = false; });
@@ -533,7 +536,12 @@ function initLevel(idx){
   player = new Player();
   player.x = L.start.x; player.y = L.start.y;
   player.score = score; // carry over
-  walls = L.walls.map(w => new Wall(w.x,w.y,w.w,w.h));
+  const T = 40; // 邊界牆厚度（位於地圖外側）
+  const border = [
+    {x:-T,y:-T,w:MAP_W+2*T,h:T}, {x:-T,y:MAP_H,w:MAP_W+2*T,h:T},
+    {x:-T,y:0,w:T,h:MAP_H}, {x:MAP_W,y:0,w:T,h:MAP_H}
+  ];
+  walls = L.walls.concat(border).map(w => new Wall(w.x,w.y,w.w,w.h));
   gems = L.gems.map(g => new Gem(g.x,g.y,g.value));
   weapons = L.weapons.map(wp => new WeaponPickup(wp.x,wp.y,wp.type));
   // store ammo data on pickup for equip
@@ -777,7 +785,7 @@ function loop(){
     // update entities
     for (const g of gems) if (!g.dead) g.update(dt);
     for (const wp of weapons) if (!wp.dead) /* static */;
-    for (const e of enemies) e.update(player, walls, bullets, dt);
+    for (const e of enemies) if (!e.dead) e.update(player, walls, bullets, dt);
     for (let i=bullets.length-1;i>=0;i--){ bullets[i].update(walls, dt); if (bullets[i].dead || bullets[i].life<=0) bullets.splice(i,1); }
     for (let i=particles.length-1;i>=0;i--){ particles[i].update(dt); if (particles[i].life<=0) particles.splice(i,1); }
     for (let i=powerups.length-1;i>=0;i--){ if (powerups[i].dead) powerups.splice(i,1); }
@@ -785,11 +793,8 @@ function loop(){
     checkCollisions(dt);
 
     // camera follow
-    const cameraStep = 1 - Math.pow(1 - cameraLerp, dt / (1000/60));
-    CAMERA.x += (player.x - canvas.width/2 - CAMERA.x) * cameraStep;
-    CAMERA.y += (player.y - canvas.height/2 - CAMERA.y) * cameraStep;
-    CAMERA.x = clamp(CAMERA.x, 0, MAP_W - canvas.width);
-    CAMERA.y = clamp(CAMERA.y, 0, MAP_H - canvas.height);
+    CAMERA.x = player.x - canvas.width/2;
+    CAMERA.y = player.y - canvas.height/2;
 
     if (player.hp <= 0){
       sfx('die');
@@ -801,6 +806,8 @@ function loop(){
   // render
   ctx.clearRect(0,0,canvas.width,canvas.height);
   ctx.save();
+  // 各實體的 draw() 已自行減去相機偏移，這裡只有背景格線需要平移
+  ctx.save();
   ctx.translate(-CAMERA.x, -CAMERA.y);
 
   // map bg grid
@@ -810,6 +817,7 @@ function loop(){
   const startY = Math.floor(CAMERA.y/gs)*gs;
   for(let x=startX; x<CAMERA.x+canvas.width; x+=gs){ ctx.beginPath(); ctx.moveTo(x, CAMERA.y); ctx.lineTo(x, CAMERA.y+canvas.height); ctx.stroke(); }
   for(let y=startY; y<CAMERA.y+canvas.height; y+=gs){ ctx.beginPath(); ctx.moveTo(CAMERA.x, y); ctx.lineTo(CAMERA.x+canvas.width, y); ctx.stroke(); }
+    ctx.restore();
 
   // walls
   for (const w of walls) w.draw(CAMERA.x, CAMERA.y);
@@ -833,8 +841,6 @@ function loop(){
 
   // player
   if (player) player.draw(CAMERA.x, CAMERA.y);
-
-  ctx.restore();
 
   requestAnimationFrame(loop);
 }
