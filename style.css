@@ -1,0 +1,115 @@
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #111;
+    color: #eee;
+    font-family: "Microsoft JhengHei", "Segoe UI", sans-serif;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+  }
+  #gameContainer {
+    position: relative;
+    box-shadow: 0 0 40px rgba(0,0,0,0.8);
+    border: 4px solid #333;
+    margin: auto;
+  }
+  canvas {
+    display: block;
+    background: #0b0c10;
+  }
+  /* HUD */
+  .hud-top, .hud-bottom {
+    pointer-events: none;
+    display: flex;
+    gap: 8px;
+    padding: 6px 8px;
+    background: #111;
+  }
+  .hud-bottom { justify-content: space-between; }
+  .panel {
+    background: rgba(0,0,0,0.6);
+    border: 1px solid #444;
+    border-radius: 8px;
+    padding: 8px 12px;
+    backdrop-filter: blur(4px);
+  }
+  .label { font-size: 12px; color: #aaa; margin-bottom: 2px; }
+  .value { font-size: 16px; font-weight: bold; font-family: monospace; }
+  .health { display: flex; gap: 6px; }
+  .heart { width: 24px; height: 24px; border: 2px solid #ff4444; border-radius: 50%; position: relative; }
+  .heart.filled { background: #ff4444; box-shadow: 0 0 8px #ff4444; }
+  .heart.empty { background: transparent; }
+  /* Weight bar */
+  .weight-wrap { width: 200px; height: 10px; background: #222; border: 1px solid #555; border-radius: 5px; overflow: hidden; }
+  .weight-fill { height: 100%; width: 0%; background: #4caf50; transition: width 0.1s; }
+  .weight-fill.warn { background: #ff9800; }
+  .weight-fill.danger { background: #f44336; }
+  /* Ability bar */
+  .ability { display: flex; gap: 8px; align-items: center; }
+  .ability-item { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .ability-icon { width: 32px; height: 32px; border: 2px solid #666; border-radius: 6px; font-size: 20px; display: flex; align-items: center; justify-content: center; background: #1a1a1a; }
+  .ability-item.active .ability-icon { border-color: #00d2ff; box-shadow: 0 0 10px #00d2ff; }
+  .ability-timer { font-size: 11px; color: #00d2ff; font-weight: bold; }
+  /* Weapon */
+  .weapon-info { display: flex; align-items: center; gap: 10px; }
+  .weapon-badge { padding: 2px 8px; background: #444; border-radius: 4px; font-size: 12px; }
+  .ammo { font-family: monospace; }
+  /* Overlay menus */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+  }
+  .overlay h1 { margin: 0 0 20px; font-size: 42px; text-shadow: 0 0 20px rgba(255,255,255,0.3); }
+  .overlay p { margin: 8px 0; font-size: 16px; color: #ccc; }
+  .overlay .player-legend { display: flex; align-items: center; gap: 8px; color: #eee; }
+  .player-marker { width: 18px; height: 18px; border: 2px solid #fff; border-radius: 50%; background: #00d2ff; flex: none; }
+  .btn {
+    margin: 8px 6px;
+    padding: 12px 28px;
+    font-size: 18px;
+    font-family: inherit;
+    background: #00d2ff;
+    border: none;
+    border-radius: 6px;
+    color: #000;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.1s, background 0.2s;
+  }
+  .btn:hover { background: #40e0ff; transform: translateY(-2px); }
+  .btn:active { transform: translateY(0); }
+  .btn.secondary { background: #666; color: #fff; }
+  .btn.secondary:hover { background: #888; }
+  .stats { margin-top: 20px; text-align: center; line-height: 1.8; font-size: 15px; }
+  .rating { font-size: 32px; font-weight: bold; margin: 10px 0; }
+  .rating.S { color: #ffd700; }
+  .rating.A { color: #87ceeb; }
+  .rating.B { color: #90ee90; }
+  .rating.C { color: #ffa07a; }
+  .hint { margin-top: 16px; font-size: 13px; color: #888; text-align: center; max-width: 400px; }
+  /* shake */
+  .shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
+  @keyframes shake {
+    10%, 90% { transform: translate3d(-1px, 0, 0); }
+    20%, 80% { transform: translate3d(2px, 0, 0); }
+    30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+    40%, 60% { transform: translate3d(4px, 0, 0); }
+  }
+  /* flash */
+  .flash { position: absolute; inset: 0; background: rgba(255,0,0,0.35); pointer-events: none; display: none; z-index: 5; }
+  .weapon-panel { flex: 1; }
+  .score-panel { display: flex; align-items: center; gap: 14px; }
+  .spaced-label { margin-right: 8px; }
+  .score-divider { width: 1px; height: 24px; background: #444; }
+  #abilityBar { display: none; }
+  #gameOverOverlay h1 { color: #ff4444; }
+  #victoryOverlay h1 { color: #00d2ff; }
